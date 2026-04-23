@@ -1,0 +1,412 @@
+:root {
+  --bg-0: #04010b;
+  --bg-1: #0d0620;
+  --bg-2: #14092f;
+  --panel: rgba(10, 6, 24, 0.72);
+  --panel-strong: rgba(14, 9, 30, 0.88);
+  --border: rgba(194, 105, 255, 0.38);
+  --text: #f5eeff;
+  --muted: #b9a7d6;
+  --neon: #b84dff;
+  --neon-soft: #8e3dff;
+  --cyan: #45d7ff;
+  --health-low: #ff4d67;
+  --health-mid: #ffb84a;
+  --health-high: #43f59c;
+  --shadow: 0 0 18px rgba(184, 77, 255, 0.35), 0 0 42px rgba(79, 24, 145, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top, rgba(155, 76, 255, 0.25), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(69, 215, 255, 0.12), transparent 20%),
+    linear-gradient(180deg, var(--bg-2), var(--bg-0));
+  color: var(--text);
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+}
+
+#loading-screen,
+.noscript-message {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background:
+    radial-gradient(circle at center, rgba(184, 77, 255, 0.22), transparent 30%),
+    rgba(3, 2, 10, 0.96);
+  z-index: 100;
+}
+
+#loading-screen[hidden] {
+  display: none;
+}
+
+.loading-content {
+  width: min(32rem, 100%);
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: linear-gradient(180deg, rgba(22, 12, 48, 0.94), rgba(7, 5, 19, 0.92));
+  box-shadow: var(--shadow);
+  text-align: center;
+  backdrop-filter: blur(14px);
+}
+
+.loading-content h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.loading-content p {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+}
+
+.loading-bar {
+  height: 0.75rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.loading-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--neon));
+  animation: loadPulse 1.2s infinite alternate;
+}
+
+@keyframes loadPulse {
+  from {
+    transform: scaleX(0.35);
+    transform-origin: left;
+    filter: brightness(0.95);
+  }
+
+  to {
+    transform: scaleX(1);
+    transform-origin: left;
+    filter: brightness(1.2);
+  }
+}
+
+#game-shell {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  touch-action: none;
+  background:
+    radial-gradient(circle at center, rgba(91, 38, 167, 0.1), transparent 35%),
+    linear-gradient(180deg, #0a0820, #03040a);
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.hud-panel {
+  position: fixed;
+  pointer-events: auto;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(18, 9, 35, 0.82), rgba(7, 4, 18, 0.74));
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+}
+
+.hud-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hud-health {
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(30rem, calc(100vw - 8rem));
+  padding: 0.95rem 1rem 0.85rem;
+  border-radius: 1.25rem;
+  text-align: center;
+}
+
+.hud-health strong {
+  display: inline-block;
+  margin-bottom: 0.55rem;
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+}
+
+.status-bar {
+  width: 100%;
+  height: 0.72rem;
+  margin-top: 0.55rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.status-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 160ms linear;
+}
+
+#health-bar-fill {
+  background: linear-gradient(90deg, var(--health-low), var(--health-mid) 52%, var(--health-high));
+  box-shadow: 0 0 14px rgba(67, 245, 156, 0.32);
+}
+
+.shield-bar {
+  height: 0.52rem;
+}
+
+#shield-bar-fill {
+  width: 0%;
+  background: linear-gradient(90deg, #1734ff, var(--cyan));
+  box-shadow: 0 0 16px rgba(69, 215, 255, 0.42);
+}
+
+.hud-shards {
+  top: max(1rem, env(safe-area-inset-top));
+  left: max(1rem, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 12rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1.2rem;
+}
+
+.hud-shards::before {
+  content: "";
+  width: 1.4rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  clip-path: polygon(50% 0%, 100% 28%, 80% 100%, 20% 100%, 0% 28%);
+  background: linear-gradient(180deg, #f0b7ff, var(--neon-soft) 56%, #48118f);
+  box-shadow: 0 0 16px rgba(184, 77, 255, 0.8);
+}
+
+.hud-shards strong {
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+}
+
+.hud-weapon {
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  min-width: 11rem;
+  padding: 0.95rem 1rem;
+  border-radius: 1.25rem;
+  text-align: right;
+}
+
+#weapon-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+#weapon-icon::before {
+  content: "";
+  width: 2.5rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02)),
+    linear-gradient(90deg, var(--cyan), var(--neon));
+  box-shadow: 0 0 18px rgba(184, 77, 255, 0.55);
+}
+
+#shard-menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(2, 0, 8, 0.8);
+  z-index: 50;
+}
+
+#shard-menu[hidden] {
+  display: none;
+}
+
+.shard-menu-panel {
+  width: min(34rem, 100%);
+  padding: 1.5rem;
+  border: 1px solid rgba(190, 120, 255, 0.32);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at top, rgba(184, 77, 255, 0.18), transparent 40%),
+    linear-gradient(180deg, rgba(18, 8, 36, 0.96), rgba(6, 4, 17, 0.94));
+  box-shadow: 0 0 24px rgba(184, 77, 255, 0.25), 0 24px 60px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  backdrop-filter: blur(18px);
+}
+
+.shard-menu-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.shard-menu-subtitle {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.shard-menu-countdown {
+  margin: 0 0 1.2rem;
+  color: #b2ecff;
+  font-weight: 700;
+}
+
+.shard-menu-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.shard-option {
+  padding: 1rem 0.85rem;
+  border: 1px solid rgba(192, 113, 255, 0.42);
+  border-radius: 1rem;
+  background:
+    linear-gradient(180deg, rgba(122, 41, 214, 0.5), rgba(48, 13, 89, 0.85));
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(184, 77, 255, 0.24), inset 0 0 18px rgba(255, 255, 255, 0.05);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.shard-option:hover,
+.shard-option:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(222, 171, 255, 0.78);
+  box-shadow: 0 0 20px rgba(194, 105, 255, 0.45), 0 0 36px rgba(98, 24, 184, 0.34);
+  outline: none;
+}
+
+.shard-option:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .hud-health {
+    width: min(24rem, calc(100vw - 2.5rem));
+  }
+
+  .shard-menu-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hud-health {
+    top: max(0.75rem, env(safe-area-inset-top));
+    width: calc(100vw - 7.25rem);
+    padding: 0.8rem 0.85rem 0.75rem;
+    border-radius: 1rem;
+  }
+
+  .hud-health strong {
+    font-size: 1.1rem;
+  }
+
+  .hud-shards,
+  .hud-weapon {
+    min-width: 0;
+    padding: 0.75rem 0.85rem;
+    border-radius: 1rem;
+  }
+
+  .hud-shards {
+    max-width: 6.25rem;
+    gap: 0.55rem;
+  }
+
+  .hud-shards::before {
+    width: 1rem;
+    height: 1.35rem;
+  }
+
+  .hud-label {
+    font-size: 0.62rem;
+  }
+
+  .hud-shards strong,
+  #weapon-icon {
+    font-size: 0.9rem;
+  }
+
+  #weapon-icon::before {
+    width: 1.7rem;
+    height: 0.65rem;
+  }
+
+  .shard-menu-panel {
+    padding: 1.15rem;
+    border-radius: 1.1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .hud-health {
+    width: calc(100vw - 6.4rem);
+  }
+
+  .hud-shards {
+    max-width: 5.6rem;
+    padding: 0.7rem;
+  }
+
+  .hud-weapon {
+    max-width: 8.5rem;
+    padding: 0.7rem 0.8rem;
+  }
+
+  .shard-menu-panel {
+    width: 100%;
+  }
+}

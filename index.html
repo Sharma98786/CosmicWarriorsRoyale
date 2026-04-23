@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Cosmic Warriors Royale is a fast-paced 30-player web battle royale playable on PC and mobile browsers.">
+  <meta name="theme-color" content="#081120">
+  <title>Cosmic Warriors Royale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+<body>
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="loading-content">
+      <h1>Cosmic Warriors Royale</h1>
+      <p>Preparing the arena for 30 cosmic warriors...</p>
+      <div class="loading-bar" aria-hidden="true">
+        <span class="loading-bar-fill"></span>
+      </div>
+    </div>
+  </div>
+
+  <main id="game-shell">
+    <canvas
+      id="game-canvas"
+      aria-label="Cosmic Warriors Royale battlefield"
+      width="1920"
+      height="1080"
+    ></canvas>
+
+    <section id="hud" aria-label="In-game heads-up display">
+      <div class="hud-panel hud-health">
+        <span class="hud-label">Health</span>
+        <strong id="health-value">100</strong>
+      </div>
+      <div class="hud-panel hud-shards">
+        <span class="hud-label">Shards</span>
+        <strong id="shard-value">0</strong>
+      </div>
+      <div class="hud-panel hud-weapon">
+        <span class="hud-label">Weapon</span>
+        <div id="weapon-icon" aria-label="Current weapon icon">Blaster</div>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <div class="noscript-message">
+      Cosmic Warriors Royale needs JavaScript enabled to start the match.
+    </div>
+  </noscript>
+
+  <script>
+    (function () {
+      var loadingScreen = document.getElementById("loading-screen");
+      var gameShell = document.getElementById("game-shell");
+
+      function hideLoadingScreen() {
+        if (!loadingScreen) return;
+        loadingScreen.setAttribute("hidden", "hidden");
+        loadingScreen.classList.add("is-hidden");
+        gameShell.classList.add("is-ready");
+      }
+
+      window.startCosmicWarriors = hideLoadingScreen;
+      window.addEventListener("cosmicwarriors:start", hideLoadingScreen);
+
+      document.addEventListener("DOMContentLoaded", function () {
+        window.setTimeout(hideLoadingScreen, 1200);
+      });
+    })();
+  </script>
+  <script src="game.js" defer></script>
+</body>
+</html>
